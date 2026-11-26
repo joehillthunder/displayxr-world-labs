@@ -1,0 +1,41 @@
+{
+  "worlds": [
+    {
+      "id": "coit",
+      "title": "Coit Tower, San Francisco — 40M splats, streamed",
+      "short": "Coit Tower (40M, streamed)",
+      "kind": "room",
+      "url": "https://wlt-ai-cdn.art/spark-2.0/rad/coit-40m-sh1-lod.rad",
+      "orient": [1, 0, 0, 0],
+      "scale": 10,
+      "start": { "pos": [-0.858, 2.203, -1.128], "quat": [-0.043, -0.909, -0.097, 0.402] },
+      "lodSplatScale": 1.5,
+      "background": "#cafefe",
+      "credit": "Capture by Vincent Woo · streamed level-of-detail by World Labs' Spark 2.0",
+      "creditLink": "https://vincentwoo.com/"
+    },
+    {
+      "id": "butterfly",
+      "title": "Butterfly — Spark sample",
+      "short": "Butterfly",
+      "kind": "object",
+      "url": "https://sparkjs.dev/assets/splats/butterfly.spz",
+      "orient": [1, 0, 0, 0],
+      "background": "#0b0d12",
+      "credit": "Butterfly splat © World Labs (from Spark, sparkjs.dev), used with permission",
+      "creditLink": "https://sparkjs.dev/"
+    }
+  ],
+  "template_marble_world": {
+    "id": "my-world",
+    "title": "My Marble world",
+    "short": "My world",
+    "kind": "room",
+    "url": "./assets/worlds/my-world/world.spz",
+    "collider": "./assets/worlds/my-world/collider.glb",
+    "orient": [1, 0, 0, 0],
+    "eyeHeight": 1.6,
+    "credit": "Generated with World Labs Marble",
+    "creditLink": "https://marble.worldlabs.ai/"
+  }
+}

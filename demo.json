@@ -1,0 +1,8 @@
+{
+  "id": "world-labs",
+  "title": "World Labs Worlds",
+  "wing": "AI Studio",
+  "blurb": "Walk through World Labs Gaussian-splat worlds (Marble, Spark 2.0 streaming LoD) in glasses-free 3D.",
+  "status": "beta",
+  "sdk": { "three": "0.180.0", "@sparkjsdev/spark": "2.1.0", "@displayxr/inline3d": "1.45.1" }
+}

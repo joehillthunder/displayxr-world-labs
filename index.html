@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Labs Worlds — DisplayXR</title>
+<meta name="description" content="World Labs Gaussian-splat worlds, rendered with Spark, in glasses-free 3D on DisplayXR displays (2D everywhere else).">
+<style>
+  :root {
+    --ink: #eef2f7; --dim: #9aa6b4; --panel: rgba(10, 11, 15, 0.92); --line: rgba(255, 255, 255, 0.12);
+    --accent: #7cc4ff; --accent-ink: #06121d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--ink); overflow: hidden;
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  /* will-change from the first paint (woven-canvas rule 4); no CSS effects on it or its ancestors (rule 7). */
+  #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; outline: none; will-change: transform; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  #title { top: 16px; left: 16px; padding: 10px 14px; max-width: min(460px, calc(100vw - 32px)); }
+  #title h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: .01em; }
+  #title .sub { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  #worldName { margin-top: 8px; font-weight: 600; }
+  #credit { color: var(--dim); font-size: 12px; }
+  #credit a { color: var(--accent); }
+  #bar { left: 50%; transform: translateX(-50%); bottom: 16px; padding: 8px; display: flex; gap: 8px; align-items: center;
+    max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; }
+  #gallery { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  button { font: inherit; color: var(--ink); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  button:hover { background: rgba(255, 255, 255, 0.12); }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .sep { width: 1px; align-self: stretch; background: var(--line); }
+  label.depth { display: flex; gap: 6px; align-items: center; color: var(--dim); font-size: 12px; }
+  input[type=range] { width: 110px; accent-color: var(--accent); }
+  #help { top: 16px; right: 16px; padding: 10px 14px; font-size: 12px; color: var(--dim); max-width: 280px; }
+  #help b { color: var(--ink); font-weight: 600; }
+  #help kbd { font: 11px ui-monospace, Consolas, monospace; background: rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 0 4px; color: var(--ink); }
+  #help[hidden] { display: none; }
+  #loading { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 18px; min-width: 260px; text-align: center; }
+  #loading[hidden] { display: none; }
+  #loading .track { height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  #loading .fill { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  #loading.indeterminate .fill { width: 30%; animation: slide 1.2s infinite ease-in-out; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  #error { color: #ff9b8a; font-size: 12px; margin-top: 6px; }
+  #drop { position: fixed; inset: 16px; border: 2px dashed var(--accent); border-radius: 16px; display: grid; place-items: center;
+    font-size: 18px; color: var(--accent); background: rgba(0, 0, 0, 0.5); pointer-events: none; }
+  #drop[hidden] { display: none; }
+  @media (max-width: 640px) { #help { display: none; } input[type=range] { width: 80px; } }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="3D world view"></canvas>
+
+<div id="title" class="panel">
+  <h1>World Labs Worlds</h1>
+  <div class="sub">Gaussian-splat worlds rendered with World Labs' Spark, in glasses-free 3D on DisplayXR</div>
+  <div id="worldName">&nbsp;</div>
+  <div id="credit">&nbsp;</div>
+</div>
+
+<div id="help" class="panel">
+  <div><b>Room worlds</b>: drag to look, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move, <kbd>Q</kbd>/<kbd>E</kbd> down/up, <kbd>Shift</kbd> faster</div>
+  <div><b>Objects</b>: drag to orbit, wheel to zoom</div>
+  <div>Double-click: go to point · <kbd>R</kbd> reset · <kbd>F</kbd> flip · <kbd>K</kbd> room/object · <kbd>C</kbd> collider · <kbd>N</kbd>/<kbd>P</kbd> next/prev · <kbd>H</kbd> hide help</div>
+  <div style="margin-top:6px">Drop a Marble <b>.spz / .ply / .sog</b> (and its collider <b>.glb</b>) here to view it.</div>
+</div>
+
+<div id="loading" class="panel indeterminate" hidden>
+  <div id="loadingText">Loading…</div>
+  <div class="track"><div class="fill" id="loadingFill"></div></div>
+  <div id="error"></div>
+</div>
+
+<div id="bar" class="panel">
+  <div id="gallery" role="toolbar" aria-label="Worlds"></div>
+  <span class="sep"></span>
+  <label class="depth">Depth <input id="depth" type="range" min="0" max="1" step="0.05" value="1"></label>
+  <button id="stereo" type="button" hidden aria-pressed="true">3D</button>
+</div>
+
+<div id="drop" hidden>Drop a splat (.spz / .ply / .sog / .splat) or a collider (.glb)</div>
+
+<!-- Pinned versions. three/addons/ is needed by GLTFLoader and by Spark (it imports
+     three/addons/postprocessing/Pass.js). three 0.180 + Spark 2.1.0 + inline3d 1.45.1 is the set
+     displayxr-aviation-coach runs on the panel. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.1.0/dist/spark.module.js",
+  "@displayxr/inline3d": "https://cdn.jsdelivr.net/npm/@displayxr/inline3d@1.45.1/js/inline3d.js",
+  "@displayxr/inline3d/three": "https://cdn.jsdelivr.net/npm/@displayxr/inline3d@1.45.1/js/inline3d-three.js"
+} }
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
