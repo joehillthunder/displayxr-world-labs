@@ -6,6 +6,10 @@ DisplayXR Browser). Any other browser shows the same page in 2D.
 
 - **Coit Tower, San Francisco**: a 40-million-splat capture streamed with Spark 2.0 level of detail
   (`.rad`) from the World Labs CDN. You walk through it in first person.
+- **Hobbiton** (24M splats) and **Cozy Spaceship** (6M splats): worlds made with World Labs Marble,
+  streamed with level of detail.
+- **Jastrzębia Góra, Poland**: a 100-million-splat scan (2.75 GB), streamed. It is the stress test.
+- **Painted Bedroom**: a Marble world, as a single `.spz`.
 - **Butterfly**: the Spark sample splat, shown as an object on a turntable.
 - **Your Marble worlds**: export from [Marble](https://marble.worldlabs.ai/) and drop the file on
   the page, or add it to `worlds.json`. See below.
@@ -21,7 +25,7 @@ pwsh -NoProfile -File tools/serve.ps1 -Root . -Port 8811
 
 | URL option | Effect |
 |---|---|
-| `?world=coit` / `?world=butterfly` | Open a catalogue world |
+| `?world=<id>` | Open a catalogue world: `coit`, `hobbiton`, `spaceship`, `poland`, `bedroom`, `butterfly` |
 | `?url=<splat>&kind=room\|object&scale=1&collider=<glb>` | Open any `.spz` / `.ply` / `.sog` / `.splat` / `.rad` |
 | `?help=0` | Start with the help panel hidden |
 
@@ -56,10 +60,21 @@ RTX 5070 Ti (`displayxr-compat`, box `desktop-rag92dl`, 2026-11-25):
 | World | Result | FPS |
 |---|---|---|
 | Coit Tower, 40M splats, streamed `.rad` LoD | **woven** (browser-confirmed, 1.7 s) | 60 |
+| Hobbiton, Marble, 24M splats, streamed | **woven** (browser-confirmed, 1.4 s) | 60 (min 53) |
+| Cozy Spaceship, Marble, 6M splats, streamed | **woven** (browser-confirmed, 1.6 s) | 60 (min 50) |
+| Painted Bedroom, Marble `.spz`, 500k splats | **woven** (browser-confirmed, 1.9 s) | 60 |
+| Poland, 100M splats, streamed | **woven** (browser-confirmed, 1.7 s) | 60 after a ~25 s stall on first load |
 | Butterfly `.spz`, 177k splats | **woven** (browser-confirmed, 1.5 s) | 60 |
 
 - **Formats:** everything Spark 2.1 reads works unchanged: `.spz`, `.ply`, `.sog`, `.splat`,
   `.ksplat`, and streamed `.rad` (`paged: true`). No conversion is needed.
+- **Poland stalls on first load.** In the one run that did not overlap another compat session, the
+  100M-splat world froze for about 25 s while the first pages arrived, then held 60 fps. It is listed last
+  among the streamed worlds as the stress test. Re-measure it on a quiet panel before demoing it.
+- **Asset hosts.** Coit and Poland stream from World Labs' CDN (`wlt-ai-cdn.art`). Hobbiton and Cozy
+  Spaceship come from the original Spark bucket (`storage.googleapis.com/forge-dev-public`). The CDN copies
+  of those two answer the root file but return an HTML page for some of their chunks, which shows up
+  as `Invalid RAD magic: 0x6f64213c` (the bytes `<!do`).
 - **Streaming LoD works in stereo.** Spark pages the `.rad` in by HTTP range requests as the camera
   moves. Both eyes share one LoD selection and one sort.
 - **Two Spark fixes are needed for stereo** (in `js/stage.js`; the DisplayXR auto-3D shim does the

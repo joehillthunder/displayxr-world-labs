@@ -6,6 +6,7 @@
 //     orient?: [x,y,z,w]   splat rotation (default [1,0,0,0]: most captures and Marble exports are
 //                          Y-down, three is Y-up)
 //     scale?: number       uniform scale to metres (default 1; Marble worlds are already metric)
+//     position?: [x,y,z]   world offset (default [0,0,0])
 //     start?: { pos:[x,y,z], quat?:[x,y,z,w] | yaw?, pitch? }   room start pose (world space)
 //     collider?: url       Marble collider mesh (.glb)
 //     colliderOrient?, colliderScale?   collider transform if it differs from the splat's
@@ -69,7 +70,7 @@ export class WorldLoader {
     this.stage.spark.lodSplatScale = source.lodSplatScale ?? 1;
 
     const mesh = new SplatMesh(opts);
-    applyTransform(mesh, source.orient, source.scale);
+    applyTransform(mesh, source.orient, source.scale, source.position);
     await mesh.initialized;
     if (id !== this.loadId) {
       mesh.dispose?.();
@@ -97,7 +98,7 @@ export class WorldLoader {
     this.removeCollider();
     const holder = new THREE.Group();
     holder.add(gltf.scene);
-    applyTransform(holder, source.colliderOrient ?? source.orient, source.colliderScale ?? source.scale);
+    applyTransform(holder, source.colliderOrient ?? source.orient, source.colliderScale ?? source.scale, source.position);
     const wire = new THREE.MeshBasicMaterial({ color: 0x7cc4ff, wireframe: true, transparent: true, opacity: 0.35 });
     gltf.scene.traverse((o) => {
       if (o.isMesh) {
@@ -183,8 +184,9 @@ export class WorldLoader {
   }
 }
 
-function applyTransform(obj, orient = DEFAULT_ORIENT, scale = 1) {
+function applyTransform(obj, orient = DEFAULT_ORIENT, scale = 1, position = null) {
   const q = orient ?? DEFAULT_ORIENT;
   obj.quaternion.set(q[0], q[1], q[2], q[3]).normalize();
   obj.scale.setScalar(scale ?? 1);
+  obj.position.fromArray(position ?? [0, 0, 0]);
 }

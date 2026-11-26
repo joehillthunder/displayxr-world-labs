@@ -15,6 +15,52 @@
       "creditLink": "https://vincentwoo.com/"
     },
     {
+      "id": "hobbiton",
+      "title": "Hobbiton — a Marble world, 24M splats, streamed",
+      "short": "Hobbiton (Marble)",
+      "kind": "room",
+      "url": "https://storage.googleapis.com/forge-dev-public/asundqui/rad/260219/tijerin_w6_hobbiton-lod.rad",
+      "orient": [1, 0, 0, 0],
+      "background": "#cafefe",
+      "credit": "Created by Tijerin with World Labs Marble · streamed with Spark 2.0 LoD",
+      "creditLink": "https://marble.worldlabs.ai/"
+    },
+    {
+      "id": "spaceship",
+      "title": "Cozy Spaceship — a Marble world, 6M splats, streamed",
+      "short": "Cozy Spaceship (Marble)",
+      "kind": "room",
+      "url": "https://storage.googleapis.com/forge-dev-public/asundqui/rad/260217/cozy-spaceship_2-lod.rad",
+      "orient": [0, 0, 0, 1],
+      "position": [0, -6.5, 0],
+      "background": "#000000",
+      "credit": "Created by Britt Casado with World Labs Marble · streamed with Spark 2.0 LoD",
+      "creditLink": "https://marble.worldlabs.ai/"
+    },
+    {
+      "id": "poland",
+      "title": "Jastrzębia Góra, Poland — 100M splats, streamed",
+      "short": "Poland (100M, streamed)",
+      "kind": "room",
+      "url": "https://wlt-ai-cdn.art/spark-2.0/rad/poland-lod.rad",
+      "orient": [1, 0, 0, 0],
+      "scale": 0.05,
+      "start": { "pos": [43.7, -3.5, -1.7], "quat": [-0.23, 0.241, 0.006, 0.943] },
+      "background": "#cafefe",
+      "credit": "Scanned by Andrii Shramko · streamed level-of-detail by World Labs' Spark 2.0"
+    },
+    {
+      "id": "bedroom",
+      "title": "Painted Bedroom — a Marble world",
+      "short": "Painted Bedroom (Marble)",
+      "kind": "room",
+      "url": "https://storage.googleapis.com/forge-dev-public/painted_bedroom.spz",
+      "orient": [1, 0, 0, 0],
+      "background": "#000000",
+      "credit": "Generated with World Labs Marble (Spark sample scene)",
+      "creditLink": "https://marble.worldlabs.ai/"
+    },
+    {
       "id": "butterfly",
       "title": "Butterfly — Spark sample",
       "short": "Butterfly",

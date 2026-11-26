@@ -13,13 +13,14 @@ param(
   [int]$TimeoutSec = 90,
   [int]$SettleSec = 6,
   [int]$Port = 9333,
-  [string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+  [string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+  [switch]$Gpu # use the real GPU (ANGLE D3D11) instead of SwiftShader, for performance checks
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $prof = Join-Path ([IO.Path]::GetTempPath()) "wl-smoke-$Port"
 $proc = Start-Process $Chrome -PassThru -ArgumentList @(
-  '--headless=new', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', "--remote-debugging-port=$Port",
+  '--headless=new', $(if ($Gpu) { '--use-angle=d3d11' } else { '--enable-unsafe-swiftshader' }), $(if ($Gpu) { '--ignore-gpu-blocklist' } else { '--use-angle=swiftshader' }), "--remote-debugging-port=$Port",
   "--user-data-dir=$prof", '--window-size=1280,720', '--no-first-run', 'about:blank')
 
 function Get-Target {
